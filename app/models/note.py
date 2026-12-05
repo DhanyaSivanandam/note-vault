@@ -1,3 +1,4 @@
+
 from datetime import datetime
 from typing import TYPE_CHECKING
 
@@ -19,15 +20,25 @@ class Note(Base):
     title: Mapped[str] = mapped_column(String(200))
     content: Mapped[str] = mapped_column(Text, default="")
     is_pinned: Mapped[bool] = mapped_column(default=False)
+
     user_id: Mapped[int] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), index=True
     )
+
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
     updated_at: Mapped[datetime] = mapped_column(
         server_default=func.now(), onupdate=func.now()
     )
 
+    # NULL means active; timestamp means deleted
+    deleted_at: Mapped[datetime | None] = mapped_column(
+        nullable=True,
+        index=True,
+    )
+
     user: Mapped["User"] = relationship(back_populates="notes")
+
     tags: Mapped[list["Tag"]] = relationship(
         secondary=note_tags, back_populates="notes"
     )
